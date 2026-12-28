@@ -300,7 +300,9 @@ void Tab::create_preset_tab()
         // and a result wxEVT_KILL_FOCUS doesn't invoke for the TextCtrls.
         // see https://github.com/prusa3d/PrusaSlicer/issues/5720
         // So, call SetFocus explicitly for this control before changing of the selection
-        m_treectrl->SetFocus();
+        // A hidden control must not take the focus, GTK would send all key strokes to it.
+        if (m_treectrl->IsShownOnScreen())
+            m_treectrl->SetFocus();
 #endif
             if (!m_disable_tree_sel_changed_event && !m_pages.empty()) {
                 if (m_page_switch_running)
