@@ -19,6 +19,14 @@
 
 - **27.12.2026, документация для агентов.** Добавлены `PROJECT_MAP.md` и `.claude/CLAUDE.md`.
   Код слайсера не менялся.
+- **28.12.2026, меню вместо заголовка окна (Linux).** Раньше GNOME рисовал над меню отдельную
+  строку с названием программы. Теперь меню и кнопки окна стоят в одной строке, а название видно
+  только в панели задач и при переключении окон. Там же остались имя проекта и звёздочка
+  несохранённых изменений. Новый класс `MenuTitleBarFrame`
+  (`src/slic3r/GUI/MenuTitleBarFrame.cpp`, `src/slic3r/GUI/MenuTitleBarFrame.hpp`) стоит между
+  `DPIFrame` и `MainFrame`, поэтому в `src/slic3r/GUI/MainFrame.hpp` и
+  `src/slic3r/GUI/MainFrame.cpp` изменён только базовый класс. На Windows, macOS и GTK 2 он равен
+  `DPIFrame`. Файлы добавлены в `src/slic3r/CMakeLists.txt`. Настроек и автоматических тестов нет.
 
 ## Важные сведения
 
@@ -152,6 +160,7 @@ git fetch upstream --tags && git merge upstream/stable
 |---|---|
 | Запуск приложения | `GUI_App::on_init_inner` (`src/slic3r/GUI/GUI_App.cpp`) |
 | Главное окно | `src/slic3r/GUI/MainFrame.cpp` |
+| Строка с меню и кнопками окна в Linux | `src/slic3r/GUI/MenuTitleBarFrame.cpp` |
 | Рабочий стол: модели, загрузка, экспорт | `src/slic3r/GUI/Plater.cpp`, логика в `Plater::priv` |
 | Боковая панель | `src/slic3r/GUI/Sidebar.cpp` |
 | Вкладки настроек | `src/slic3r/GUI/Tab.cpp` |

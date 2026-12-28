@@ -25,6 +25,7 @@
 #include <map>
 
 #include "GUI_Utils.hpp"
+#include "MenuTitleBarFrame.hpp"
 #include "Event.hpp"
 #include "UnsavedChangesDialog.hpp"
 #include "Search.hpp"
@@ -83,7 +84,7 @@ protected:
     void on_dpi_changed(const wxRect& suggested_rect) override;
 };
 
-class MainFrame : public DPIFrame
+class MainFrame : public MenuTitleBarFrame
 {
     bool        m_loaded {false};
 

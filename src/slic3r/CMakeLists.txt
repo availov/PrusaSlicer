@@ -135,6 +135,7 @@ set(SLIC3R_GUI_SOURCES
     GUI/IconManager.hpp
     GUI/MainFrame.cpp
     GUI/MainFrame.hpp
+    GUI/MenuTitleBarFrame.hpp
     GUI/UpdatesUIManager.cpp
     GUI/UpdatesUIManager.hpp
     GUI/FrequentlyChangedParameters.cpp
@@ -437,6 +438,7 @@ elseif (WIN32)
 else() # Linux
     list(APPEND SLIC3R_GUI_SOURCES
             GUI/WebViewPlatformUtilsLinux.cpp
+            GUI/MenuTitleBarFrame.cpp
     )
 endif ()
 
