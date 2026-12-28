@@ -1275,6 +1275,8 @@ void FullSpectrumDialog::rebuild_stop_rows()
         row.position->SetToolTip(_L("Position from 0.0 (bottom) to 1.0 (top)."));
         row.position
             ->Bind(wxEVT_SPINCTRLDOUBLE, &FullSpectrumDialog::on_stop_position_changed, this);
+        // Without a handler the system control changes its value with the wheel.
+        row.position->Bind(wxEVT_MOUSEWHEEL, [](wxMouseEvent&) {});
 
         row.remove_btn = new wxButton(
             m_editor_box,

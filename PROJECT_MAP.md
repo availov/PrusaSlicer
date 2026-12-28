@@ -81,6 +81,14 @@
   файла прежний, его разбирает `AppUpdater::priv::parse_version_string`
   (`src/slic3r/Utils/AppUpdater.cpp`). Профили принтеров по-прежнему обновляются с сайта Prusa.
   Новых настроек и автоматических тестов нет.
+- **28.12.2026, колесо мыши не меняет значения в полях.** Раньше при прокрутке страницы настроек
+  менялось числовое поле или список, над которым оказался указатель. Теперь прокручивается страница,
+  а значение остаётся прежним. Из `SpinInput` и `SpinInputDouble`
+  (`src/slic3r/GUI/Widgets/SpinInput.cpp`) обработчик колеса удалён, а
+  `ComboBox::mouseWheelMoved` (`src/slic3r/GUI/Widgets/ComboBox.cpp`) передаёт событие странице. Эти
+  классы используются во всех настройках. Системное поле положения цвета в
+  `FullSpectrumDialog::rebuild_stop_rows` (`src/slic3r/GUI/FullSpectrumDialog.cpp`) колесо
+  игнорирует. Настроек и автоматических тестов нет.
 
 ## Важные сведения
 
@@ -225,6 +233,7 @@ git fetch upstream --tags && git merge upstream/stable
 | Главное окно | `src/slic3r/GUI/MainFrame.cpp` |
 | Строка с меню и кнопками окна в Linux | `src/slic3r/GUI/MenuTitleBarFrame.cpp` |
 | Отвязка диалогов от главного окна в Linux | `src/slic3r/GUI/DetachedDialogs.cpp` |
+| Числовые поля и списки | `src/slic3r/GUI/Widgets/SpinInput.cpp`, `src/slic3r/GUI/Widgets/ComboBox.cpp` |
 | Рабочий стол: модели, загрузка, экспорт | `src/slic3r/GUI/Plater.cpp`, логика в `Plater::priv` |
 | Боковая панель | `src/slic3r/GUI/Sidebar.cpp` |
 | Вкладки настроек | `src/slic3r/GUI/Tab.cpp` |

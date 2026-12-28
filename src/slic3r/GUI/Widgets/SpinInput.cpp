@@ -13,7 +13,6 @@
 BEGIN_EVENT_TABLE(SpinInputBase, wxPanel)
 
 EVT_KEY_DOWN(SpinInputBase::keyPressed)
-EVT_MOUSEWHEEL(SpinInputBase::mouseWheelMoved)
 
 EVT_PAINT(SpinInputBase::paintEvent)
 
@@ -401,14 +400,6 @@ void SpinInput::onTextEnter(wxCommandEvent &event)
     ProcessEventLocally(event);
 }
 
-void SpinInput::mouseWheelMoved(wxMouseEvent &event)
-{
-    auto delta = ((event.GetWheelRotation() < 0) == event.IsWheelInverted()) ? 1 : -1;
-    SetValue(val + delta);
-    sendSpinEvent();
-    text_ctrl->SetFocus();
-}
-
 void SpinInput::keyPressed(wxKeyEvent &event)
 {
     switch (event.GetKeyCode()) {
@@ -596,14 +587,6 @@ void SpinInputDouble::onTextEnter(wxCommandEvent &event)
     }
     event.SetId(GetId());
     ProcessEventLocally(event);
-}
-
-void SpinInputDouble::mouseWheelMoved(wxMouseEvent &event)
-{
-    auto delta = ((event.GetWheelRotation() < 0) == event.IsWheelInverted()) ? inc : -inc;
-    SetValue(val + delta);
-    sendSpinEvent();
-    text_ctrl->SetFocus();
 }
 
 void SpinInputDouble::keyPressed(wxKeyEvent &event)

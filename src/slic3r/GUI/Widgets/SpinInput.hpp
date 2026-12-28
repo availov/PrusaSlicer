@@ -69,7 +69,6 @@ protected:
     virtual void bind_inc_dec_button(Button *btn, ButtonId id) = 0;
 
     // some useful events
-    virtual void mouseWheelMoved(wxMouseEvent& event) = 0;
     virtual void keyPressed(wxKeyEvent& event) = 0;
     virtual void onTimer(wxTimerEvent &evnet) = 0;
     virtual void onTextLostFocus(wxEvent &event) = 0;
@@ -121,7 +120,6 @@ public:
 protected:
     void bind_inc_dec_button(Button* btn, ButtonId id) override;
     // some useful events
-    void mouseWheelMoved(wxMouseEvent& event) override;
     void keyPressed(wxKeyEvent& event) override;
     void onTimer(wxTimerEvent& evnet) override;
     void onTextLostFocus(wxEvent& event) override;
@@ -180,7 +178,6 @@ public:
 protected:
     void bind_inc_dec_button(Button* btn, ButtonId id) override;
     // some useful events
-    void mouseWheelMoved(wxMouseEvent& event) override;
     void keyPressed(wxKeyEvent& event) override;
     void onTimer(wxTimerEvent& evnet) override;
     void onTextLostFocus(wxEvent& event) override;

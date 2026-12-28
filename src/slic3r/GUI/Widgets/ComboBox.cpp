@@ -294,13 +294,9 @@ void ComboBox::mouseDown(wxMouseEvent &event)
 
 void ComboBox::mouseWheelMoved(wxMouseEvent &event)
 {
-    if (drop_down) return;
-    auto delta = ((event.GetWheelRotation() < 0) == event.IsWheelInverted()) ? -1 : 1;
-    unsigned int n = GetSelection() + delta;
-    if (n < GetCount()) {
-        SetSelection((int) n);
-        sendComboBoxEvent();
-    }
+    // The wheel scrolls the page and never changes the value. The page must not move under an open
+    // list, because the list would stay in its place.
+    event.Skip(!drop_down);
 }
 
 void ComboBox::keyDown(wxKeyEvent& event)
