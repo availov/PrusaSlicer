@@ -709,6 +709,11 @@ Plater::priv::priv(Plater* q, MainFrame* main_frame)
 
 void Plater::priv::fetch_workflows_file_online_start()
 {
+    // The workflows are shown in the sidebar next to the printer settings, the G-code viewer
+    // has neither of them.
+    if (wxGetApp().is_gcode_viewer())
+        return;
+
     workflow_manager->fetch_workflows_file_online_in_background(
         http_get_file_as_string,
         [this](Semver){
