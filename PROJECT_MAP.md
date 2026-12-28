@@ -27,6 +27,11 @@
   `DPIFrame` и `MainFrame`, поэтому в `src/slic3r/GUI/MainFrame.hpp` и
   `src/slic3r/GUI/MainFrame.cpp` изменён только базовый класс. На Windows, macOS и GTK 2 он равен
   `DPIFrame`. Файлы добавлены в `src/slic3r/CMakeLists.txt`. Настроек и автоматических тестов нет.
+- **28.12.2026, запуск на видеокарте NVIDIA (Linux).** Раньше на ноутбуке с двумя видеокартами
+  программа рисовала на встроенной Intel. Теперь `request_nvidia_card` (`src/CLI/Setup.cpp`) при
+  запуске задаёт переменные `__NV_PRIME_RENDER_OFFLOAD` и `__GLX_VENDOR_LIBRARY_NAME`, если
+  загружен драйвер NVIDIA. Уже заданные переменные не меняются, поэтому вернуть Intel можно
+  запуском с `__GLX_VENDOR_LIBRARY_NAME=mesa`. Настроек и автоматических тестов нет.
 
 ## Важные сведения
 

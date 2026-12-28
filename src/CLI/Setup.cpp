@@ -204,6 +204,20 @@ static bool read(Data& data, int argc, const char* const argv[])
     return true;
 }
 
+#ifdef __WXGTK__
+// Asks for the NVIDIA card on computers with two graphics cards, where the integrated one is used
+// by default. Variables that are already set are kept, so the choice can be changed on launch.
+static void request_nvidia_card()
+{
+    // The file exists only while the driver is loaded. Without the driver these variables would
+    // leave the application without OpenGL.
+    if (!boost::filesystem::exists("/proc/driver/nvidia/version"))
+        return;
+    ::setenv("__NV_PRIME_RENDER_OFFLOAD", "1", /* replace */ false);
+    ::setenv("__GLX_VENDOR_LIBRARY_NAME", "nvidia", /* replace */ false);
+}
+#endif
+
 static bool setup_common()
 {
     // Mark the main thread for the debugger and for runtime checks.
@@ -220,6 +234,8 @@ static bool setup_common()
     // https://github.com/prusa3d/PrusaSlicer/issues/12969
     ::setenv("WEBKIT_DISABLE_COMPOSITING_MODE", "1", /* replace */ false);
     ::setenv("WEBKIT_DISABLE_DMABUF_RENDERER", "1", /* replace */ false);
+
+    request_nvidia_card();
 #endif
 
     // Switch boost::filesystem to utf8.
