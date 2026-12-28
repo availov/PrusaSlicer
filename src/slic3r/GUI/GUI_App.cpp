@@ -129,6 +129,7 @@
 // Needed for forcing menu icons back under gtk2 and gtk3
 #if defined(__WXGTK20__) || defined(__WXGTK3__)
     #include <gtk/gtk.h>
+    #include "DetachedDialogs.hpp"
 #endif
 
 using namespace std::literals;
@@ -1366,6 +1367,7 @@ bool GUI_App::on_init_inner()
     // TODO: Find workaround for GTK4
 #if defined(__WXGTK20__) || defined(__WXGTK3__)
     g_object_set (gtk_settings_get_default (), "gtk-menu-images", TRUE, NULL);
+    detach_dialogs_from_parent_windows();
 #endif
 
     // Verify resources path

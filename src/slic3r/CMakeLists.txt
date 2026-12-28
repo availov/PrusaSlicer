@@ -439,6 +439,8 @@ else() # Linux
     list(APPEND SLIC3R_GUI_SOURCES
             GUI/WebViewPlatformUtilsLinux.cpp
             GUI/MenuTitleBarFrame.cpp
+            GUI/DetachedDialogs.cpp
+            GUI/DetachedDialogs.hpp
     )
 endif ()
 

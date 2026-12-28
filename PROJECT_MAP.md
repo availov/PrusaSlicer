@@ -32,6 +32,14 @@
   запуске задаёт переменные `__NV_PRIME_RENDER_OFFLOAD` и `__GLX_VENDOR_LIBRARY_NAME`, если
   загружен драйвер NVIDIA. Уже заданные переменные не меняются, поэтому вернуть Intel можно
   запуском с `__GLX_VENDOR_LIBRARY_NAME=mesa`. Настроек и автоматических тестов нет.
+- **28.12.2026, диалоги не тянут за собой главное окно (Linux).** GNOME прикрепляет к главному окну
+  диалоги с пометкой "модальный" (настройка `org.gnome.mutter attach-modal-dialogs`, в Ubuntu
+  включена). Раньше при перетаскивании такого диалога двигалось и главное окно, а развёрнутое на
+  весь экран уменьшалось. Теперь `detach_dialogs_from_parent_windows`
+  (`src/slic3r/GUI/DetachedDialogs.cpp`, `src/slic3r/GUI/DetachedDialogs.hpp`) снимает эту пометку
+  со всех окон программы. Ввод в главное окно при открытом диалоге по-прежнему блокирует GTK.
+  Вызов стоит в `GUI_App::on_init_inner` (`src/slic3r/GUI/GUI_App.cpp`), файлы добавлены в
+  `src/slic3r/CMakeLists.txt`. Настроек и автоматических тестов нет.
 
 ## Важные сведения
 
@@ -166,6 +174,7 @@ git fetch upstream --tags && git merge upstream/stable
 | Запуск приложения | `GUI_App::on_init_inner` (`src/slic3r/GUI/GUI_App.cpp`) |
 | Главное окно | `src/slic3r/GUI/MainFrame.cpp` |
 | Строка с меню и кнопками окна в Linux | `src/slic3r/GUI/MenuTitleBarFrame.cpp` |
+| Отвязка диалогов от главного окна в Linux | `src/slic3r/GUI/DetachedDialogs.cpp` |
 | Рабочий стол: модели, загрузка, экспорт | `src/slic3r/GUI/Plater.cpp`, логика в `Plater::priv` |
 | Боковая панель | `src/slic3r/GUI/Sidebar.cpp` |
 | Вкладки настроек | `src/slic3r/GUI/Tab.cpp` |
