@@ -175,9 +175,15 @@ void AppConfig::set_defaults()
 #endif // __APPLE__
 
 #ifdef __linux__
-    if (get("graphics_card").empty())
+    if (get("graphics_card") != "integrated" && get("graphics_card") != "nvidia")
         set("graphics_card", "nvidia"); // or "integrated"
 #endif // __linux__
+
+    const std::string samples = get("opengl_samples");
+    if (samples != "0" && samples != "2" && samples != "4" && samples != "8" && samples != "auto")
+        set("opengl_samples", "4");
+    if (get("smooth_gcode_layers").empty())
+        set("smooth_gcode_layers", "1");
 
     if (get("seq_top_layer_only").empty())
         set("seq_top_layer_only", "1");

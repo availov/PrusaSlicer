@@ -70,6 +70,10 @@
 #include <wx/debug.h>
 #include <wx/fontutil.h>
 
+#ifdef __WXGTK3__
+#include <gtk/gtk.h>
+#endif
+
 // Print now includes tbb, and tbb includes Windows. This breaks compilation of wxWidgets if included before wx.
 #include "libslic3r/Print.hpp"
 #include "libslic3r/SLAPrint.hpp"
@@ -2065,10 +2069,23 @@ void render_autoslicing_wait() {
     ImGui::End();
 }
 
+static bool scene_rendering_paused(const wxGLCanvas* canvas)
+{
+    if (wxGetApp().is_modal_dialog_open() || (canvas && !canvas->IsEnabled()))
+        return true;
+#ifdef __WXGTK3__
+    if (GtkWidget* grab = gtk_grab_get_current()) {
+        GtkWidget* window = gtk_widget_get_toplevel(grab);
+        return GTK_IS_MENU_SHELL(grab) ||
+               (GTK_IS_WINDOW(window) && gtk_window_get_modal(GTK_WINDOW(window)));
+    }
+#endif
+    return false;
+}
+
 void GLCanvas3D::render()
 {
-    if (m_in_render) {
-        // if called recursively, return
+    if (m_in_render || scene_rendering_paused(m_canvas)) {
         m_dirty = true;
         return;
     }
@@ -3037,8 +3054,15 @@ void GLCanvas3D::unbind_event_handlers()
  
 void GLCanvas3D::on_idle(wxIdleEvent& evt)
 {
-    if (!m_initialized)
+    if (scene_rendering_paused(m_canvas))
         return;
+
+    if (!m_initialized) {
+        // A dialog may have blocked the initial paint.
+        if (m_dirty)
+            render();
+        return;
+    }
 
     m_dirty |= m_main_toolbar.update_items_state();
     m_dirty |= m_undoredo_toolbar.update_items_state();
@@ -5701,6 +5725,10 @@ void GLCanvas3D::_update_camera_zoom(double zoom)
 
 void GLCanvas3D::_refresh_if_shown_on_screen()
 {
+    if (scene_rendering_paused(m_canvas)) {
+        m_dirty = true;
+        return;
+    }
     if (_is_shown_on_screen()) {
         const Size& cnv_size = get_canvas_size();
         _resize((unsigned int)cnv_size.get_width(), (unsigned int)cnv_size.get_height());

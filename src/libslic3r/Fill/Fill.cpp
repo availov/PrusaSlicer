@@ -189,8 +189,6 @@ std::vector<SurfaceFill> group_fills(const Layer &layer)
                     if (surface.is_solid()) {
                         if (surface.is_top()) {
                             params.extrusion_role = ExtrusionRole::TopSolidInfill;
-                        } else if (surface.surface_type == stSolidOverBridge) {
-                            params.extrusion_role = ExtrusionRole::InfillOverBridge;
                         } else {
                             params.extrusion_role = ExtrusionRole::SolidInfill;
                         }
@@ -352,8 +350,7 @@ std::vector<SurfaceFill> group_fills(const Layer &layer)
     {
         for (size_t surface_fill_id = 0; surface_fill_id < surface_fills.size(); ++surface_fill_id)
             if (SurfaceFill &fill = surface_fills[surface_fill_id];
-                    fill.surface.surface_type == stInternalSolid
-                    || fill.surface.surface_type == stSolidOverBridge) {
+                    fill.surface.surface_type == stInternalSolid) {
                 fill.params.pattern = ipEnsuring;
             }
     }

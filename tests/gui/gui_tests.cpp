@@ -6,6 +6,7 @@
 #include "libslic3r/Utils.hpp"
 #include "slic3r/GUI/FullSpectrumDialog.hpp"
 #include "slic3r/GUI/GUI_App.hpp"
+#include "slic3r/GUI/OG_CustomCtrl.hpp"
 #include "slic3r/GUI/Preferences.hpp"
 #include "slic3r/GUI/Search.hpp"
 #include "slic3r/GUI/Widgets/ComboBox.hpp"
@@ -18,6 +19,7 @@
 #include <optional>
 #include <vector>
 #include <wx/debug.h>
+#include <wx/dialog.h>
 #include <wx/frame.h>
 #include <wx/spinctrl.h>
 
@@ -213,6 +215,26 @@ TEST_CASE("Clicking a loaded gradient selects it in the color mixer", "[FullSpec
     }
 }
 
+TEST_CASE("Closing a nested dialog keeps the parent modal until it closes", "[Dialogs]")
+{
+    auto &app = GUI::wxGetApp();
+    wxDialog outer(nullptr, wxID_ANY, "Parent");
+    CHECK_FALSE(app.is_modal_dialog_open());
+    outer.CallAfter([&] {
+        CHECK(app.is_modal_dialog_open());
+        wxDialog inner(&outer, wxID_ANY, "Confirmation");
+        inner.CallAfter([&] {
+            CHECK(app.is_modal_dialog_open());
+            inner.EndModal(wxID_CANCEL);
+        });
+        CHECK(inner.ShowModal() == wxID_CANCEL);
+        CHECK(app.is_modal_dialog_open());
+        outer.EndModal(wxID_OK);
+    });
+    CHECK(outer.ShowModal() == wxID_OK);
+    CHECK_FALSE(app.is_modal_dialog_open());
+}
+
 TEST_CASE("Cancelling preferences restores the saved graphics card", "[Preferences]")
 {
     auto &app = GUI::wxGetApp();
@@ -243,12 +265,54 @@ TEST_CASE("Cancelling preferences restores the saved graphics card", "[Preferenc
         wxCommandEvent cancel(wxEVT_BUTTON, wxID_CANCEL);
         dialog.ProcessWindowEvent(cancel);
     });
-    dialog.show();
+    dialog.show("", "Graphics");
     CHECK(selection == "NVIDIA");
     CHECK(pending == "integrated");
     CHECK(dialog.GetReturnCode() == wxID_CANCEL);
     CHECK(list->GetValue() == GUI::I18N::translate("Integrated"));
     CHECK(app.app_config->get("graphics_card") == "integrated");
+}
+
+TEST_CASE("Cancelling graphics preferences restores smoothing settings", "[Preferences]")
+{
+    auto &app = GUI::wxGetApp();
+    Search::OptionsSearcher searcher;
+    app.set_searcher(&searcher);
+    ScopeGuard reset([&app] {
+        app.set_searcher(nullptr);
+        app.app_config->reset();
+    });
+
+    GUI::PreferencesDialog dialog(nullptr);
+    auto *graphics = find_control<GUI::OG_CustomCtrl>(dialog, [](const auto &group) {
+        return group.opt_group->get_field("smooth_gcode_layers") != nullptr;
+    });
+    REQUIRE(graphics != nullptr);
+    auto *samples = graphics->opt_group->get_field("opengl_samples");
+    REQUIRE(samples != nullptr);
+    auto *list = dynamic_cast<ComboBox *>(samples->getWindow());
+    REQUIRE(list != nullptr);
+    auto *layers = graphics->opt_group->get_field("smooth_gcode_layers")->getWindow();
+    REQUIRE(list->GetValue() == "4x");
+    REQUIRE(GUI::CheckBox::GetValue(layers));
+
+    dialog.CallAfter([&] {
+        CHECK(graphics->IsShownOnScreen());
+        press(*list, WXK_DOWN);
+        CHECK(list->GetValue() == "8x");
+        GUI::CheckBox::SetValue(layers, false);
+        wxCommandEvent toggle(wxEVT_CHECKBOX, layers->GetId());
+        toggle.SetEventObject(layers);
+        layers->ProcessWindowEvent(toggle);
+        CHECK_FALSE(GUI::CheckBox::GetValue(layers));
+        wxCommandEvent cancel(wxEVT_BUTTON, wxID_CANCEL);
+        dialog.ProcessWindowEvent(cancel);
+    });
+    dialog.show("", "Graphics");
+    CHECK(list->GetValue() == "4x");
+    CHECK(GUI::CheckBox::GetValue(layers));
+    CHECK(app.app_config->get("opengl_samples") == "4");
+    CHECK(app.app_config->get_bool("smooth_gcode_layers"));
 }
 
 TEST_CASE("Switching languages updates both the main and fork translations", "[I18N]")
@@ -258,6 +322,7 @@ TEST_CASE("Switching languages updates both the main and fork translations", "[I
     REQUIRE(app.load_language("", true));
     CHECK(GUI::I18N::translate_utf8("Cancel") == "Отмена");
     CHECK(GUI::I18N::translate_utf8("Graphics card") == "Видеокарта");
+    CHECK(GUI::I18N::translate_utf8("Graphics") == "Графика");
 
     REQUIRE(app.load_language("en_US", false));
     CHECK(GUI::I18N::translate_utf8("Cancel") == "Cancel");

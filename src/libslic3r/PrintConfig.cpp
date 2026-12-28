@@ -786,12 +786,23 @@ void PrintConfigDef::init_fff_params()
     // TRN: Label for speed used to print infill above bridges.
     def->label = L("Over bridges");
     def->category = L("Speed");
-    def->tooltip = L("Speed for printing solid infill above bridges. Set to 0 to use solid infill speed. "
-                    "If set as percentage, the speed is calculated over solid infill speed. ");
+    def->tooltip = L("Maximum speed for solid infill directly above a bridge. "
+                     "Use a percentage of the solid infill speed or set to 0 to disable.");
     def->sidetext = L("mm/s or %");
+    def->ratio_over = "solid_infill_speed";
     def->min = 0;
     def->mode = comAdvanced;
     def->set_default_value(new ConfigOptionFloatOrPercent(0, false));
+
+    def = this->add("over_bridge_slowdown_distance", coFloat);
+    def->label = L("Slowdown distance before bridges");
+    def->category = L("Speed");
+    def->tooltip = L("Distance along the solid infill path over which the speed gradually "
+                     "drops to the speed above the bridge. Set to 0 to slow down at the edge.");
+    def->sidetext = L("mm");
+    def->min = 0;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionFloat(10));
 
     def             = this->add("enable_dynamic_overhang_speeds", coBool);
     def->label      = L("Enable dynamic overhang speeds");

@@ -767,6 +767,8 @@ void ViewerImpl::init(const std::string& opengl_context_version)
     m_uni_segments_view_matrix_id            = glGetUniformLocation(m_segments_shader_id, "view_matrix");
     m_uni_segments_projection_matrix_id      = glGetUniformLocation(m_segments_shader_id, "projection_matrix");
     m_uni_segments_camera_position_id        = glGetUniformLocation(m_segments_shader_id, "camera_position");
+    m_uni_segments_projection_scale_id = glGetUniformLocation(m_segments_shader_id,
+                                                             "projection_scale");
     m_uni_segments_positions_tex_id          = glGetUniformLocation(m_segments_shader_id, "position_tex");
     m_uni_segments_height_width_angle_tex_id = glGetUniformLocation(m_segments_shader_id, "height_width_angle_tex");
     m_uni_segments_colors_tex_id             = glGetUniformLocation(m_segments_shader_id, "color_tex");
@@ -1278,7 +1280,8 @@ void ViewerImpl::update_colors()
     m_settings.update_colors = false;
 }
 
-void ViewerImpl::render(const Mat4x4& view_matrix, const Mat4x4& projection_matrix)
+void ViewerImpl::render(const Mat4x4& view_matrix, const Mat4x4& projection_matrix,
+                        int viewport_height, bool smooth_layers)
 {
     if (m_settings.update_view_full_range)
         update_view_full_range();
@@ -1291,7 +1294,9 @@ void ViewerImpl::render(const Mat4x4& view_matrix, const Mat4x4& projection_matr
 
     const Mat4x4 inv_view_matrix = inverse(view_matrix);
     const Vec3 camera_position = { inv_view_matrix[12], inv_view_matrix[13], inv_view_matrix[14] };
-    render_segments(view_matrix, projection_matrix, camera_position);
+    // Convert vertical clip coordinates to pixels. The shader divides by w for perspective.
+    const float scale = smooth_layers ? 0.5f * viewport_height * projection_matrix[5] : 0.f;
+    render_segments(view_matrix, projection_matrix, camera_position, scale);
     render_options(view_matrix, projection_matrix);
 
 #if VGCODE_ENABLE_COG_AND_TOOL_MARKERS
@@ -1851,7 +1856,8 @@ void ViewerImpl::update_heights_widths()
 #endif // ENABLE_OPENGL_ES
 }
 
-void ViewerImpl::render_segments(const Mat4x4& view_matrix, const Mat4x4& projection_matrix, const Vec3& camera_position)
+void ViewerImpl::render_segments(const Mat4x4& view_matrix, const Mat4x4& projection_matrix,
+                                 const Vec3& camera_position, float projection_scale)
 {
     if (m_segments_shader_id == 0)
         return;
@@ -1879,6 +1885,7 @@ void ViewerImpl::render_segments(const Mat4x4& view_matrix, const Mat4x4& projec
     glsafe(glUniformMatrix4fv(m_uni_segments_view_matrix_id, 1, GL_FALSE, view_matrix.data()));
     glsafe(glUniformMatrix4fv(m_uni_segments_projection_matrix_id, 1, GL_FALSE, projection_matrix.data()));
     glsafe(glUniform3fv(m_uni_segments_camera_position_id, 1, camera_position.data()));
+    glsafe(glUniform1f(m_uni_segments_projection_scale_id, projection_scale));
 
     glsafe(glDisable(GL_CULL_FACE));
 

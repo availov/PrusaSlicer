@@ -867,6 +867,19 @@ void GUI_App::post_init()
 
 IMPLEMENT_APP(GUI_App)
 
+int GUI_App::ModalDialogs::Enter(wxDialog*)
+{
+    // Native file dialogs can enter both the file chooser and the base dialog.
+    ++depth;
+    return wxID_NONE;
+}
+
+void GUI_App::ModalDialogs::Exit(wxDialog*)
+{
+    if (--depth == 0)
+        wxWakeUpIdle();
+}
+
 GUI_App::GUI_App(EAppMode mode)
     : wxApp()
     , m_app_mode(mode)
@@ -876,6 +889,7 @@ GUI_App::GUI_App(EAppMode mode)
 	, m_other_instance_message_handler(std::make_unique<OtherInstanceMessageHandler>())
     , m_downloader(std::make_unique<Downloader>())
 {
+    m_modal_dialogs.Register();
 	//app config initializes early becasuse it is used in instance checking in PrusaSlicer.cpp
 	this->init_app_config();
     // init app downloader after path to datadir is set

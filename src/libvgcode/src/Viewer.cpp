@@ -37,9 +37,10 @@ void Viewer::load(GCodeInputData&& gcode_data)
     m_impl->load(std::move(gcode_data));
 }
 
-void Viewer::render(const Mat4x4& view_matrix, const Mat4x4& projection_matrix)
+void Viewer::render(const Mat4x4& view_matrix, const Mat4x4& projection_matrix,
+                    int viewport_height, bool smooth_layers)
 {
-    m_impl->render(view_matrix, projection_matrix);
+    m_impl->render(view_matrix, projection_matrix, viewport_height, smooth_layers);
 }
 
 EViewType Viewer::get_view_type() const

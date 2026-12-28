@@ -26,6 +26,7 @@
 #include "libslic3r/GCode/ExtrusionProcessor.hpp"
 #include "I18N.hpp"
 #include "GCode.hpp"
+#include "InfillAboveBridges.hpp"
 #include "Exception.hpp"
 #include "ExtrusionEntity.hpp"
 #include "Geometry/ConvexHull.hpp"
@@ -2419,6 +2420,7 @@ struct SmoothPathGenerator
     double scaled_resolution;
     const PrintConfig &config;
     bool enable_loop_clipping;
+    std::map<const Layer *, GCode::BridgeBoundary> bridge_boundaries{};
 
     GCode::ExtrusionOrder::PathSmoothingResult operator()(
         const Layer *layer,
@@ -2487,6 +2489,18 @@ struct SmoothPathGenerator
                 smooth_path_caches.layer_local()
                     .resolve_or_fit(*path, extrusion_reference.flipped(), scaled_resolution)}};
         }
+        if (layer && region && extrusion_entity->role() == ExtrusionRole::SolidInfill) {
+            const PrintRegionConfig &cfg = region->config();
+            const double solid_speed = cfg.solid_infill_speed.get_abs_value(cfg.infill_speed.value);
+            const double limit = cfg.over_bridge_speed.get_abs_value(solid_speed);
+            if (cfg.over_bridge_speed.value > 0. && (solid_speed == 0. || limit < solid_speed)) {
+                auto [it, inserted] = bridge_boundaries.try_emplace(layer);
+                if (inserted)
+                    it->second = GCode::bridges_below(*layer);
+                GCode::apply_bridge_slowdown(result, it->second,
+                                             cfg.over_bridge_slowdown_distance.value);
+            }
+        }
         for (auto it{result.rbegin()}; it != result.rend(); ++it) {
             if (!it->path.empty()) {
                 previous_position = InstancePoint{it->path.back().point};
@@ -2494,7 +2508,7 @@ struct SmoothPathGenerator
             }
         }
 
-        return {result, wipe_offset};
+        return {std::move(result), wipe_offset};
     }
 };
 
@@ -3125,7 +3139,7 @@ std::string GCodeGenerator::extrude_smooth_path(
             emit_modifiers.emit_fan_speed_reset = true;
         }
 
-        gcode += this->_extrude(el_it->path_attributes, el_it->path, description, speed, emit_modifiers);
+        gcode += this->_extrude(*el_it, description, speed, emit_modifiers);
     }
 
     // reset acceleration
@@ -3378,12 +3392,13 @@ double cap_speed(
 }
 
 std::string GCodeGenerator::_extrude(
-    const ExtrusionAttributes       &path_attr,
-    const Geometry::ArcWelder::Path &path,
+    const GCode::SmoothPathElement  &element,
     const std::string_view           description,
     double                           speed,
     const EmitModifiers             &emit_modifiers)
 {
+    const auto &path_attr = element.path_attributes;
+    const auto &path = element.path;
     std::string gcode;
     const std::string_view description_bridge = path_attr.role.is_bridge() ? " (bridge)"sv : ""sv;
 
@@ -3469,14 +3484,6 @@ std::string GCodeGenerator::_extrude(
             speed = m_config.get_abs_value("infill_speed");
         } else if (path_attr.role == ExtrusionRole::SolidInfill) {
             speed = m_config.get_abs_value("solid_infill_speed");
-        } else if (path_attr.role == ExtrusionRole::InfillOverBridge) {
-            const double solid_infill_speed = m_config.get_abs_value("solid_infill_speed");
-            const double over_bridge_speed{m_config.get_abs_value("over_bridge_speed", solid_infill_speed)};
-            if (over_bridge_speed > 0) {
-                speed = over_bridge_speed;
-            } else {
-                speed = solid_infill_speed;
-            }
         } else if (path_attr.role == ExtrusionRole::TopSolidInfill) {
             speed = m_config.get_abs_value("top_solid_infill_speed");
         } else if (path_attr.role == ExtrusionRole::Ironing) {
@@ -3518,7 +3525,12 @@ std::string GCodeGenerator::_extrude(
     }
 
     // cap speed with max_volumetric_speed anyway (even if user is not using autospeed)
+    const double uncapped_speed = speed;
     speed = cap_speed(speed, m_config, m_writer.extruder()->id(), path_attr);
+    if (element.bridge_slowdown > 0.) {
+        const double limit = m_config.over_bridge_speed.get_abs_value(uncapped_speed);
+        speed -= element.bridge_slowdown * std::max(0., speed - limit);
+    }
 
     double F = speed * 60;  // convert mm/sec to mm/min
 

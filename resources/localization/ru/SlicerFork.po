@@ -24,7 +24,58 @@ msgid "Integrated"
 msgstr "Встроенная"
 
 #: src/slic3r/GUI/Preferences.cpp
+msgid "Graphics"
+msgstr "Графика"
+
+#: src/slic3r/GUI/Preferences.cpp
+msgid "Edge smoothing (MSAA)"
+msgstr "Сглаживание краёв (MSAA)"
+
+#: src/slic3r/GUI/Preferences.cpp
 msgid ""
-"The selected graphics card will be used after PrusaSlicer is restarted."
+"Smooths the edges of models and toolpaths. Auto uses the highest supported "
+"sample count. Higher values use more graphics memory. Restart to apply."
 msgstr ""
-"Выбранная видеокарта начнёт использоваться после перезапуска PrusaSlicer."
+"Сглаживает края моделей и дорожек. В режиме \"Автоматически\" используется "
+"максимальный доступный уровень сглаживания. Чем выше уровень, тем больше "
+"нужно видеопамяти. Перезапустите приложение, чтобы применить изменение."
+
+#: src/slic3r/GUI/Preferences.cpp
+msgid "Reduce moire in G-code preview"
+msgstr "Уменьшать муар в предпросмотре G-кода"
+
+#: src/slic3r/GUI/Preferences.cpp
+msgid ""
+"Smooths the shading of fine layers when zoomed out. "
+"Zoom in to see individual toolpaths."
+msgstr ""
+"При отдалении модели сглаживает перепады яркости между тонкими слоями. "
+"Приблизьте модель, чтобы рассмотреть отдельные дорожки."
+
+#: src/slic3r/GUI/Preferences.cpp
+msgid "Graphics card and edge smoothing changes take effect after restarting PrusaSlicer."
+msgstr "Изменения видеокарты и сглаживания краёв вступят в силу после перезапуска PrusaSlicer."
+
+#: src/libslic3r/PrintConfig.cpp
+msgid "Over bridges"
+msgstr "Над мостами"
+
+#: src/libslic3r/PrintConfig.cpp
+msgid ""
+"Maximum speed for solid infill directly above a bridge. "
+"Use a percentage of the solid infill speed or set to 0 to disable."
+msgstr ""
+"Максимальная скорость сплошного заполнения в слое над мостом. Можно задать "
+"в процентах от скорости сплошного заполнения. Значение 0 отключает ограничение."
+
+#: src/libslic3r/PrintConfig.cpp
+msgid "Slowdown distance before bridges"
+msgstr "Длина замедления перед мостом"
+
+#: src/libslic3r/PrintConfig.cpp
+msgid ""
+"Distance along the solid infill path over which the speed gradually "
+"drops to the speed above the bridge. Set to 0 to slow down at the edge."
+msgstr ""
+"Длина пути, на котором скорость сплошного заполнения плавно снижается до "
+"заданной скорости над мостом. При значении 0 скорость меняется на границе моста."

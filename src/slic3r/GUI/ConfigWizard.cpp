@@ -25,6 +25,7 @@
 #include <boost/dll/runtime_symbol_info.hpp>
 
 #include <wx/settings.h>
+#include <wx/stdpaths.h>
 #include <wx/stattext.h>
 #include <wx/textctrl.h>
 #include <wx/dcclient.h>
@@ -1556,13 +1557,7 @@ namespace {
 #else
     wxString get_downloads_path()
     {
-        wxString command = "xdg-user-dir DOWNLOAD";
-        wxArrayString output;
-        GUI::desktop_execute_get_result(command, output);
-        if (output.GetCount() > 0) {
-            return output[0];
-        }
-        return wxString();
+        return wxStandardPaths::Get().GetUserDir(wxStandardPaths::Dir_Downloads);
     }
 #endif
  }

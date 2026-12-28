@@ -1606,7 +1606,12 @@ void TabPrint::build()
         optgroup->append_single_option_line("support_material_speed");
         optgroup->append_single_option_line("support_material_interface_speed");
         optgroup->append_single_option_line("bridge_speed");
-        optgroup->append_single_option_line("over_bridge_speed");
+        auto over_bridge_speed = optgroup->get_option("over_bridge_speed");
+        line = { over_bridge_speed.opt.label, "" };
+        over_bridge_speed.opt.label.clear();
+        line.append_option(over_bridge_speed);
+        line.append_option(optgroup->get_option("over_bridge_slowdown_distance"));
+        optgroup->append_line(line);
         optgroup->append_single_option_line("gap_fill_speed");
         optgroup->append_single_option_line("ironing_speed");
 

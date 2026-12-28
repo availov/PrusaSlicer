@@ -492,7 +492,8 @@ private:
         bool emit_bridge_fan_end   = true;
     };
 
-    std::string                         _extrude(const ExtrusionAttributes &attribs, const Geometry::ArcWelder::Path &path, std::string_view description, double speed, const EmitModifiers &emit_modifiers = EmitModifiers());
+    std::string _extrude(const GCode::SmoothPathElement &element, std::string_view description,
+                         double speed, const EmitModifiers &emit_modifiers);
 
     void                                print_machine_envelope(GCodeOutputStream &file, const Print &print);
     std::string                         _process_start_gcode(const Print &print, unsigned int current_extruder_id);

@@ -50,6 +50,13 @@
 namespace Slic3r {
 namespace GUI {
 
+static int max_opengl_samples()
+{
+    const GUI_InitParams* params = wxGetApp().init_params;
+    const std::string samples = get_app_config()->get("opengl_samples");
+    return (params && params->opengl_aa) || samples == "auto" ? 16 : std::stoi(samples);
+}
+
 View3D::View3D(wxWindow* parent, Bed3D& bed, Model* model, DynamicPrintConfig* config, BackgroundSlicingProcess* process)
     : m_canvas_widget(nullptr)
     , m_canvas(nullptr)
@@ -68,8 +75,7 @@ bool View3D::init(wxWindow* parent, Bed3D& bed, Model* model, DynamicPrintConfig
     if (!Create(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, 0 /* disable wxTAB_TRAVERSAL */))
         return false;
 
-    const GUI_InitParams* const init_params = wxGetApp().init_params;
-    m_canvas_widget = OpenGLManager::create_wxglcanvas(*this, (init_params != nullptr) ? init_params->opengl_aa : false);
+    m_canvas_widget = OpenGLManager::create_wxglcanvas(*this, max_opengl_samples());
     if (m_canvas_widget == nullptr)
         return false;
 
@@ -218,8 +224,7 @@ bool Preview::init(wxWindow* parent, Bed3D& bed, Model* model)
     SetBackgroundColour(GetParent()->GetBackgroundColour());
 #endif // _WIN32 
 
-    const GUI_InitParams* const init_params = wxGetApp().init_params;
-    m_canvas_widget = OpenGLManager::create_wxglcanvas(*this, (init_params != nullptr) ? init_params->opengl_aa : false);
+    m_canvas_widget = OpenGLManager::create_wxglcanvas(*this, max_opengl_samples());
     if (m_canvas_widget == nullptr)
         return false;
 

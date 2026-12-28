@@ -1861,7 +1861,8 @@ void GCodeViewer::render_toolpaths()
     m_viewer.set_cog_marker_scale_factor(m_cog_marker_fixed_screen_size ? 10.0f * m_cog_marker_size * camera.get_inv_zoom() : m_cog_marker_size);
     m_viewer.set_tool_marker_scale_factor(m_tool_marker_fixed_screen_size ? 10.0f * m_tool_marker_size * camera.get_inv_zoom() : m_tool_marker_size);
 #endif // VGCODE_ENABLE_COG_AND_TOOL_MARKERS
-    m_viewer.render(converted_view_matrix, converted_projetion_matrix);
+    m_viewer.render(converted_view_matrix, converted_projetion_matrix, camera.get_viewport()[3],
+                    get_app_config()->get_bool("smooth_gcode_layers"));
 
 #if ENABLE_NEW_GCODE_VIEWER_DEBUG
     if (is_legend_shown()) {

@@ -21,6 +21,8 @@ struct SmoothPathElement
 {
     ExtrusionAttributes         path_attributes;
     Geometry::ArcWelder::Path   path;
+    // Fraction of the speed reduction, from 0 at cruise speed to 1 above a bridge.
+    double                      bridge_slowdown{0.};
 };
 
 using SmoothPath = std::vector<SmoothPathElement>;

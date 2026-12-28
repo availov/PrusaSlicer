@@ -70,7 +70,8 @@ public:
     //
     // Render the toolpaths
     //
-    void render(const Mat4x4& view_matrix, const Mat4x4& projection_matrix);
+    void render(const Mat4x4& view_matrix, const Mat4x4& projection_matrix,
+                int viewport_height, bool smooth_layers);
 
     EViewType get_view_type() const { return m_settings.view_type; }
     void set_view_type(EViewType type);
@@ -307,6 +308,7 @@ private:
     int m_uni_segments_view_matrix_id{ -1 };
     int m_uni_segments_projection_matrix_id{ -1 };
     int m_uni_segments_camera_position_id{ -1 };
+    int m_uni_segments_projection_scale_id{ -1 };
     int m_uni_segments_positions_tex_id{ -1 };
     int m_uni_segments_height_width_angle_tex_id{ -1 };
     int m_uni_segments_colors_tex_id{ -1 };
@@ -453,7 +455,8 @@ private:
     void update_view_full_range();
     void update_color_ranges();
     void update_heights_widths();
-    void render_segments(const Mat4x4& view_matrix, const Mat4x4& projection_matrix, const Vec3& camera_position);
+    void render_segments(const Mat4x4& view_matrix, const Mat4x4& projection_matrix,
+                         const Vec3& camera_position, float projection_scale);
     void render_options(const Mat4x4& view_matrix, const Mat4x4& projection_matrix);
 #if VGCODE_ENABLE_COG_AND_TOOL_MARKERS
     void render_cog_marker(const Mat4x4& view_matrix, const Mat4x4& projection_matrix);

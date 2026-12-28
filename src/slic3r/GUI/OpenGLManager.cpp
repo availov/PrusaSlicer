@@ -530,14 +530,14 @@ wxGLContext* OpenGLManager::init_glcontext(wxGLCanvas& canvas, const std::pair<i
     return m_context;
 }
 
-wxGLCanvas* OpenGLManager::create_wxglcanvas(wxWindow& parent, bool enable_auto_aa_samples)
+wxGLCanvas* OpenGLManager::create_wxglcanvas(wxWindow& parent, int max_samples)
 {
     wxGLAttributes attribList;
     s_multisample = EMultisampleState::Disabled;
     // Disable multi-sampling on ChromeOS, as the OpenGL virtualization swaps Red/Blue channels with multi-sampling enabled,
     // at least on some platforms.
     if (platform_flavor() != PlatformFlavor::LinuxOnChromium) {
-        for (int i = enable_auto_aa_samples ? 16 : 4; i >= 4; i /= 2) {
+        for (int i = max_samples; i >= 2; i /= 2) {
             attribList.Reset();
             attribList.PlatformDefaults().RGBA().DoubleBuffer().MinRGBA(8, 8, 8, 8).Depth(24).SampleBuffers(1).Samplers(i);
 #ifdef __APPLE__

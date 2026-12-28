@@ -74,6 +74,14 @@ namespace Slic3r {
 
 	CONFIG_OPTION_ENUM_DEFINE_STATIC_MAPS(GraphicsCard)
 
+	enum Antialiasing { AaAuto, AaOff, Aa2x, Aa4x, Aa8x };
+
+	static const t_config_enum_values s_keys_map_Antialiasing = {
+		{"auto", AaAuto}, {"0", AaOff}, {"2", Aa2x}, {"4", Aa4x}, {"8", Aa8x}
+	};
+
+	CONFIG_OPTION_ENUM_DEFINE_STATIC_MAPS(Antialiasing)
+
 namespace GUI {
 
 PreferencesDialog::PreferencesDialog(wxWindow* parent) :
@@ -293,10 +301,6 @@ void PreferencesDialog::build()
 	// Add "General" tab
 	m_optgroup_general = create_options_tab(L("General"), tabs);
 	m_optgroup_general->on_change = [this](t_config_option_key opt_key, boost::any value) {
-		if (opt_key == "graphics_card") {
-			m_values[opt_key] = s_keys_names_GraphicsCard[boost::any_cast<int>(value)];
-			return;
-		}
 		if (auto it = m_values.find(opt_key); it != m_values.end()) {
 			m_values.erase(it); // we shouldn't change value, if some of those parameters were selected, and then deselected
 			return;
@@ -437,27 +441,7 @@ void PreferencesDialog::build()
 	}
 #endif // _WIN32
 
-#if __APPLE__
-	append_bool_option(m_optgroup_general, "use_retina_opengl",
-		L("Use Retina resolution for the 3D scene"),
-		L("If enabled, the 3D scene will be rendered in Retina resolution. "
-	      "If you are experiencing 3D performance problems, disabling this option may help."),
-		app_config->get_bool("use_retina_opengl"));
-#endif
-
 	m_optgroup_general->append_separator();
-
-#ifdef __WXGTK__
-	if (is_nvidia_card_available())
-		append_enum_option<GraphicsCard>(m_optgroup_general, "graphics_card",
-			L("Graphics card"),
-			L("The card which draws the 3D scene. The NVIDIA card is faster, the integrated one uses less power. "
-			  "The change takes effect after a restart."),
-			new ConfigOptionEnum<GraphicsCard>(static_cast<GraphicsCard>(s_keys_map_GraphicsCard.at(app_config->get("graphics_card")))),
-			{ { "nvidia", "NVIDIA" },
-			  { "integrated", L("Integrated") }
-			});
-#endif // __WXGTK__
 
     // Show/Hide splash screen
 	append_bool_option(m_optgroup_general, "show_splash_screen",
@@ -484,10 +468,73 @@ void PreferencesDialog::build()
 #endif // _WIN32 || __APPLE__
 
 	activate_options_tab(m_optgroup_general);
+
+	m_optgroup_graphics = create_options_tab(L("Graphics"), tabs);
+	m_optgroup_graphics->on_change = [this](const std::string& key, const boost::any& value) {
+		if (key == "graphics_card")
+			m_values[key] = s_keys_names_GraphicsCard[boost::any_cast<int>(value)];
+		else if (key == "opengl_samples")
+			m_values[key] = s_keys_names_Antialiasing[boost::any_cast<int>(value)];
+		else
+			m_values[key] = boost::any_cast<bool>(value) ? "1" : "0";
+	};
+
 #ifdef __WXGTK__
-	// The field ignores changes made by the user until its value is set.
-	m_optgroup_general->set_value("graphics_card", s_keys_map_GraphicsCard.at(app_config->get("graphics_card")));
-#endif // __WXGTK__
+	const bool show_graphics_card = is_nvidia_card_available();
+	if (show_graphics_card) {
+		const int card = s_keys_map_GraphicsCard.at(app_config->get("graphics_card"));
+		append_enum_option<GraphicsCard>(m_optgroup_graphics, "graphics_card",
+			L("Graphics card"),
+			L("The card which draws the 3D scene. The NVIDIA card is faster, "
+			  "the integrated one uses less power. The change takes effect after a restart."),
+			new ConfigOptionEnum<GraphicsCard>(static_cast<GraphicsCard>(card)),
+			{ { "nvidia", "NVIDIA" }, { "integrated", L("Integrated") } });
+	}
+#endif
+
+	const int aa = s_keys_map_Antialiasing.at(app_config->get("opengl_samples"));
+	append_enum_option<Antialiasing>(m_optgroup_graphics, "opengl_samples",
+		L("Edge smoothing (MSAA)"),
+		L("Smooths the edges of models and toolpaths. Auto uses the highest supported "
+		  "sample count. Higher values use more graphics memory. Restart to apply."),
+		new ConfigOptionEnum<Antialiasing>(static_cast<Antialiasing>(aa)),
+		{ { "auto", L("Auto") }, { "0", L("Disabled") }, { "2", "2x" },
+		  { "4", "4x" }, { "8", "8x" } });
+
+	append_bool_option(m_optgroup_graphics, "smooth_gcode_layers",
+		L("Reduce moire in G-code preview"),
+		L("Smooths the shading of fine layers when zoomed out. "
+		  "Zoom in to see individual toolpaths."),
+		app_config->get_bool("smooth_gcode_layers"));
+
+	if (is_editor) {
+		append_bool_option(m_optgroup_graphics, "non_manifold_edges",
+			L("Show non-manifold edges"),
+			L("If enabled, shows non-manifold edges."),
+			app_config->get_bool("non_manifold_edges"));
+#if ENABLE_ENVIRONMENT_MAP
+		append_bool_option(m_optgroup_graphics, "use_environment_map",
+			L("Use environment map"),
+			L("If enabled, renders object using the environment map."),
+			app_config->get_bool("use_environment_map"));
+#endif
+	}
+#if __APPLE__
+	append_bool_option(m_optgroup_graphics, "use_retina_opengl",
+		L("Use Retina resolution for the 3D scene"),
+		L("If enabled, the 3D scene will be rendered in Retina resolution. "
+	      "If you are experiencing 3D performance problems, disabling this option may help."),
+		app_config->get_bool("use_retina_opengl"));
+#endif
+
+	activate_options_tab(m_optgroup_graphics);
+	// Combo boxes start reporting edits only after their initial selection is set.
+	m_optgroup_graphics->set_value("opengl_samples", aa);
+#ifdef __WXGTK__
+	if (show_graphics_card)
+		m_optgroup_graphics->set_value("graphics_card",
+			s_keys_map_GraphicsCard.at(app_config->get("graphics_card")));
+#endif
 
 	// Add "Camera" tab
 	m_optgroup_camera = create_options_tab(L("Camera"), tabs);
@@ -577,11 +624,6 @@ void PreferencesDialog::build()
 			L("If enabled, volumes will be always ordered inside the object. Correct order is Model Part, Negative Volume, Modifier, Support Blocker and Support Enforcer. "
 			  "If disabled, you can reorder Model Parts, Negative Volumes and Modifiers. But one of the model parts have to be on the first place."),
 			app_config->get_bool("order_volumes"));
-
-		append_bool_option(m_optgroup_gui, "non_manifold_edges",
-			L("Show non-manifold edges"),
-			L("If enabled, shows non-manifold edges."),
-			app_config->get_bool("non_manifold_edges"));
 
 		append_bool_option(m_optgroup_gui, "allow_auto_color_change",
 			L("Allow automatically color change"),
@@ -679,25 +721,6 @@ void PreferencesDialog::build()
 
 		create_downloader_path_sizer();
 		create_settings_font_widget();
-
-#if ENABLE_ENVIRONMENT_MAP
-		// Add "Render" tab
-		m_optgroup_render = create_options_tab(L("Render"), tabs);
-		m_optgroup_render->on_change = [this](t_config_option_key opt_key, boost::any value) {
-			if (auto it = m_values.find(opt_key); it != m_values.end()) {
-				m_values.erase(it); // we shouldn't change value, if some of those parameters were selected, and then deselected
-				return;
-			}
-			m_values[opt_key] = boost::any_cast<bool>(value) ? "1" : "0";
-		};
-
-		append_bool_option(m_optgroup_render, "use_environment_map",
-			L("Use environment map"),
-			L("If enabled, renders object using the environment map."),
-			app_config->get_bool("use_environment_map"));
-
-		activate_options_tab(m_optgroup_render);
-#endif // ENABLE_ENVIRONMENT_MAP
 	}
 
 #ifdef _WIN32
@@ -754,14 +777,12 @@ void PreferencesDialog::build()
 std::vector<ConfigOptionsGroup*> PreferencesDialog::optgroups()
 {
 	std::vector<ConfigOptionsGroup*> out;
-	out.reserve(4);
-	for (ConfigOptionsGroup* opt : { m_optgroup_general.get(), m_optgroup_camera.get(), m_optgroup_gui.get(), m_optgroup_other.get()
+	out.reserve(6);
+	for (ConfigOptionsGroup* opt : { m_optgroup_general.get(), m_optgroup_graphics.get(),
+		m_optgroup_camera.get(), m_optgroup_gui.get(), m_optgroup_other.get()
 #ifdef _WIN32
 		, m_optgroup_dark_mode.get()
-#endif // _WIN32
-#if ENABLE_ENVIRONMENT_MAP
-		, m_optgroup_render.get()
-#endif // ENABLE_ENVIRONMENT_MAP
+#endif
 	})
 		if (opt)
 			out.emplace_back(opt);
@@ -837,8 +858,15 @@ void PreferencesDialog::accept(wxEvent&)
 		wxGetApp().force_sys_colors_update();
 #endif
 
-	if (auto it = m_values.find("graphics_card"); it != m_values.end() && app_config->get("graphics_card") != it->second)
-		InfoDialog(this, wxEmptyString, _L("The selected graphics card will be used after PrusaSlicer is restarted.")).ShowModal();
+	for (const char* key : { "graphics_card", "opengl_samples" }) {
+		const auto it = m_values.find(key);
+		if (it != m_values.end() && app_config->get(key) != it->second) {
+			InfoDialog(this, wxEmptyString,
+				_L("Graphics card and edge smoothing changes take effect after restarting "
+				   "PrusaSlicer.")).ShowModal();
+			break;
+		}
+	}
 
 	for (std::map<std::string, std::string>::iterator it = m_values.begin(); it != m_values.end(); ++it)
 		app_config->set(it->first, it->second);
@@ -899,7 +927,11 @@ void PreferencesDialog::revert(wxEvent&)
 			continue;
 		}
 		if (key == "graphics_card") {
-			m_optgroup_general->set_value(key, s_keys_map_GraphicsCard.at(app_config->get(key)));
+			m_optgroup_graphics->set_value(key, s_keys_map_GraphicsCard.at(app_config->get(key)));
+			continue;
+		}
+		if (key == "opengl_samples") {
+			m_optgroup_graphics->set_value(key, s_keys_map_Antialiasing.at(app_config->get(key)));
 			continue;
 		}
 		if (key == "old_settings_layout_mode") {
@@ -913,14 +945,7 @@ void PreferencesDialog::revert(wxEvent&)
 			continue;
 		}
 
-		for (auto opt_group : { m_optgroup_general, m_optgroup_camera, m_optgroup_gui, m_optgroup_other
-#ifdef _WIN32
-			, m_optgroup_dark_mode
-#endif // _WIN32
-#if ENABLE_ENVIRONMENT_MAP
-			, m_optgroup_render
-#endif // ENABLE_ENVIRONMENT_MAP
-			}) {
+		for (auto* opt_group : optgroups()) {
 			if (opt_group->set_value(key, app_config->get_bool(key)))
 				break;
 		}
@@ -1225,14 +1250,7 @@ void PreferencesDialog::init_highlighter(const t_config_option_key& opt_key)
 			return;
 		}
 
-	for (auto opt_group : { m_optgroup_general, m_optgroup_camera, m_optgroup_gui, m_optgroup_other
-#ifdef _WIN32
-		, m_optgroup_dark_mode
-#endif // _WIN32
-#if ENABLE_ENVIRONMENT_MAP
-		, m_optgroup_render
-#endif // ENABLE_ENVIRONMENT_MAP
-		}) {
+	for (auto* opt_group : optgroups()) {
 		std::pair<OG_CustomCtrl*, bool*> ctrl = opt_group->get_custom_ctrl_with_blinking_ptr(opt_key, -1);
 		if (ctrl.first && ctrl.second) {
 			m_highlighter.init(ctrl);

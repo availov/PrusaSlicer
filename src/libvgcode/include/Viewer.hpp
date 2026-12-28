@@ -56,10 +56,10 @@ public:
     //
     void load(GCodeInputData&& gcode_data);
     //
-    // Render the toolpaths according to the current settings and
-    // using the given camera matrices.
+    // Render the toolpaths with optional filtering of layers thinner than a few pixels.
     //
-    void render(const Mat4x4& view_matrix, const Mat4x4& projection_matrix);
+    void render(const Mat4x4& view_matrix, const Mat4x4& projection_matrix,
+                int viewport_height, bool smooth_layers);
 
     //
     // ************************************************************************

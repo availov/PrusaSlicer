@@ -245,20 +245,25 @@ void OG_CustomCtrl::OnPaint(wxPaintEvent&)
 
 void OG_CustomCtrl::OnMotion(wxMouseEvent& event)
 {
-    const wxPoint pos = event.GetLogicalPosition(wxClientDC(this));
+    const wxPoint pos = event.GetPosition();
     wxString tooltip;
-
-    wxString language = wxGetApp().app_config->get("translation_language");
-
     const bool suppress_hyperlinks = get_app_config()->get_bool("suppress_hyperlinks");
 
     for (CtrlLine& line : ctrl_lines) {
-        line.is_focused = is_point_in_rect(pos, line.rect_label);
-        if (line.is_focused) {
-            if (!suppress_hyperlinks && !line.og_line.label_path.empty())
+        const bool over_label = line.is_visible && line.rect_label.Contains(pos);
+        const bool highlight = over_label && !suppress_hyperlinks &&
+                               !line.og_line.label_path.empty();
+        if (line.is_focused != highlight) {
+            line.is_focused = highlight;
+            Refresh();
+        }
+        if (!line.is_visible || !tooltip.empty())
+            continue;
+        if (over_label) {
+            if (highlight)
                 tooltip = OptionsGroup::get_url(line.og_line.label_path) +"\n\n";
             tooltip += line.og_line.label_tooltip;
-            break;
+            continue;
         }
 
         size_t undo_icons_cnt = line.rects_undo_icon.size();
@@ -288,15 +293,10 @@ void OG_CustomCtrl::OnMotion(wxMouseEvent& event)
                 break;
             }
         }
-        if (!tooltip.IsEmpty())
-            break;
     }
 
-    // Set tooltips with information for each icon
-    this->SetToolTip(tooltip);
-
-    Refresh();
-    Update();
+    if (tooltip != GetToolTipText())
+        SetToolTip(tooltip);
     event.Skip();
 }
 
@@ -351,10 +351,11 @@ void OG_CustomCtrl::OnLeftDown(wxMouseEvent& event)
 void OG_CustomCtrl::OnLeaveWin(wxMouseEvent& event)
 {
     for (CtrlLine& line : ctrl_lines)
-        line.is_focused = false;
+        if (line.is_focused) {
+            line.is_focused = false;
+            Refresh();
+        }
 
-    Refresh();
-    Update();
     event.Skip();
 }
 

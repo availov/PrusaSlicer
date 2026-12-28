@@ -17,6 +17,7 @@
 #include <wx/app.h>
 #include <wx/colour.h>
 #include <wx/font.h>
+#include <wx/modalhook.h>
 #include <wx/string.h>
 #include <wx/snglinst.h>
 
@@ -151,6 +152,12 @@ private:
     bool            m_is_recreating_gui{ false };
     bool            m_opengl_initialized{ false };
 
+    struct ModalDialogs final : wxModalDialogHook {
+        unsigned depth{0};
+        int Enter(wxDialog*) override;
+        void Exit(wxDialog*) override;
+    } m_modal_dialogs;
+
     wxColour        m_color_label_modified;
     wxColour        m_color_label_sys;
     wxColour        m_color_label_default;
@@ -211,6 +218,7 @@ public:
     bool is_editor() const { return m_app_mode == EAppMode::Editor; }
     bool is_gcode_viewer() const { return m_app_mode == EAppMode::GCodeViewer; }
     bool is_recreating_gui() const { return m_is_recreating_gui; }
+    bool is_modal_dialog_open() const { return m_modal_dialogs.depth != 0; }
     std::string logo_name() const { return is_editor() ? "PrusaSlicer" : "PrusaSlicer-gcodeviewer"; }
 
     Search::OptionsSearcher& searcher() noexcept { return *m_searcher; }
