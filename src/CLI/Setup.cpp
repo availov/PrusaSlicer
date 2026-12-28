@@ -1,3 +1,5 @@
+#include <clocale>
+
 #include <boost/nowide/cstdlib.hpp>
 #include <boost/nowide/filesystem.hpp>
 #include <boost/nowide/cstdio.hpp>
@@ -218,6 +220,18 @@ static void request_nvidia_card()
 }
 #endif
 
+#ifdef __linux__
+// Replaces the locale from the system settings if it is not installed. Otherwise
+// boost::filesystem throws an exception and the application does not start.
+static void replace_missing_system_locale()
+{
+    if (locale_t system_locale = ::newlocale(LC_ALL_MASK, "", nullptr))
+        ::freelocale(system_locale);
+    else
+        ::setenv("LC_ALL", "C.UTF-8", /* replace */ true);
+}
+#endif
+
 static bool setup_common()
 {
     // Mark the main thread for the debugger and for runtime checks.
@@ -236,6 +250,10 @@ static bool setup_common()
     ::setenv("WEBKIT_DISABLE_DMABUF_RENDERER", "1", /* replace */ false);
 
     request_nvidia_card();
+#endif
+
+#ifdef __linux__
+    replace_missing_system_locale();
 #endif
 
     // Switch boost::filesystem to utf8.

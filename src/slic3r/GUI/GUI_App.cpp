@@ -1394,6 +1394,9 @@ bool GUI_App::on_init_inner()
 
     // If load_language() fails, the application closes.
     load_language(wxString(), true);
+#ifdef __WXGTK3__
+    I18N::translate_standard_buttons();
+#endif
 #ifdef _MSW_DARK_MODE
     bool init_dark_color_mode = app_config->get_bool("dark_color_mode");
     bool init_sys_menu_enabled = app_config->get_bool("sys_menu_enabled");
@@ -2464,7 +2467,7 @@ bool GUI_App::select_language()
     names.Alloc(language_infos.size());
 
     // Some valid language should be selected since the application start up.
-    const wxLanguage current_language = wxLanguage(m_wxLocale->GetLanguage());
+    const wxLanguage current_language = wxLanguage(m_language_info->Language);
     int 		     init_selection   		= -1;
     int 			 init_selection_alt     = -1;
     int 			 init_selection_default = -1;
@@ -2472,9 +2475,9 @@ bool GUI_App::select_language()
         if (wxLanguage(language_infos[i]->Language) == current_language)
         	// The dictionary matches the active language and country.
             init_selection = i;
-        else if ((language_infos[i]->CanonicalName.BeforeFirst('_') == m_wxLocale->GetCanonicalName().BeforeFirst('_')) ||
+        else if ((language_infos[i]->CanonicalName.BeforeFirst('_') == current_language_code().BeforeFirst('_')) ||
         		 // if the active language is Slovak, mark the Czech language as active.
-        	     (language_infos[i]->CanonicalName.BeforeFirst('_') == "cs" && m_wxLocale->GetCanonicalName().BeforeFirst('_') == "sk"))
+        	     (language_infos[i]->CanonicalName.BeforeFirst('_') == "cs" && current_language_code().BeforeFirst('_') == "sk"))
         	// The dictionary matches the active language, it does not necessarily match the country.
         	init_selection_alt = i;
         if (language_infos[i]->CanonicalName.BeforeFirst('_') == "en")
@@ -2618,13 +2621,15 @@ bool GUI_App::load_language(wxString language, bool initial)
     }
 #endif
 
-    if (! wxLocale::IsAvailable(language_info->Language)) {
+    int locale_language = language_info->Language;
+    if (! wxLocale::IsAvailable(locale_language)) {
+#if !defined(_WIN32) && !defined(__APPLE__)
+        // The dictionary does not need a locale of its language. The system locale stays active and
+        // defines the format of numbers and dates.
+        locale_language = wxLANGUAGE_DEFAULT;
+#else
     	// Loading the language dictionary failed.
     	wxString message = "Switching PrusaSlicer to language " + language_info->CanonicalName + " failed.";
-#if !defined(_WIN32) && !defined(__APPLE__)
-        // likely some linux system
-        message += "\nYou may need to reconfigure the missing locales, likely by running the \"locale-gen\" and \"dpkg-reconfigure locales\" commands.\n";
-#endif
         if (initial)
         	message + "\n\nApplication will close.";
         wxMessageBox(message, "PrusaSlicer - Switching language failed", wxOK | wxICON_ERROR);
@@ -2632,13 +2637,15 @@ bool GUI_App::load_language(wxString language, bool initial)
 			std::exit(EXIT_FAILURE);
 		else
 			return false;
+#endif
     }
+    m_language_info = language_info;
 
     // Release the old locales, create new locales.
     //FIXME wxWidgets cause havoc if the current locale is deleted. We just forget it causing memory leaks for now.
     m_wxLocale.release();
     m_wxLocale = Slic3r::make_unique<wxLocale>();
-    m_wxLocale->Init(language_info->Language);
+    m_wxLocale->Init(locale_language);
     // Override language at the active wxTranslations class (which is stored in the active m_wxLocale)
     // to load possibly different dictionary, for example, load Czech dictionary for Slovak language.
     wxTranslations::Get()->SetLanguage(language_dict);

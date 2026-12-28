@@ -82,6 +82,13 @@ namespace I18N {
 	inline std::string translate_utf8(const wxString &s, const char* ctx)     { return _wxGetTranslation_ctx(s, ctx).ToUTF8().data(); }
 
 #undef _wxGetTranslation_ctx
+
+#ifdef __WXGTK3__
+	// Takes the texts of the standard buttons, such as Cancel, from the dictionary of PrusaSlicer.
+	// GTK translates them only to the languages installed in the system. Call it once, after the
+	// first dictionary is loaded.
+	void translate_standard_buttons();
+#endif
 } // namespace I18N
 
 // Return translated std::string as a wxString

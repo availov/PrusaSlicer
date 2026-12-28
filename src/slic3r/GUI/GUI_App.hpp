@@ -180,6 +180,9 @@ private:
     const wxLanguageInfo		 *m_language_info_system = nullptr;
     // Best translation language, provided by Windows or OSX, owned by wxWidgets.
     const wxLanguageInfo		 *m_language_info_best   = nullptr;
+    // Language of the interface, owned by wxWidgets. The language of m_wxLocale is different if the
+    // system has no locale for this one.
+    const wxLanguageInfo		 *m_language_info        = nullptr;
 
     OpenGLManager m_opengl_mgr;
 
@@ -321,10 +324,10 @@ public:
     bool            checked_tab(Tab* tab);
     void            load_current_presets(bool check_printer_presets = true);
 
-    wxString        current_language_code() const { return m_wxLocale->GetCanonicalName(); }
+    wxString        current_language_code() const { return m_language_info->GetCanonicalWithRegion(); }
 	// Translate the language code to a code, for which Prusa Research maintains translations. Defaults to "en_US".
     wxString 		current_language_code_safe() const;
-    bool            is_localized() const { return m_wxLocale->GetLocale() != "English"; }
+    bool            is_localized() const { return m_language_info->Description != "English"; }
 
     void            open_preferences(const std::string& highlight_option = std::string(), const std::string& tab_name = std::string());
 
