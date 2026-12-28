@@ -7,6 +7,10 @@ add_executable(${_TEST_NAME}_tests
     secretstore_tests.cpp
     )
 
+if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    target_sources(${_TEST_NAME}_tests PRIVATE graphics_card_tests.cpp)
+endif()
+
 # mold linker for successful linking needs also to link TBB library and link it before libslic3r.
 target_link_libraries(${_TEST_NAME}_tests test_common TBB::tbb TBB::tbbmalloc libslic3r_gui libslic3r libseqarrange)
 

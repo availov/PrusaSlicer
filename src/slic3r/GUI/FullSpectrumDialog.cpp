@@ -294,14 +294,12 @@ void FullSpectrumDialog::build_layout()
 
     m_virtual_extruder_list = new VirtualExtruderListBox(left_box, wxSize(32 * em, 30 * em));
     m_virtual_extruder_list->Bind(wxEVT_LISTBOX, &FullSpectrumDialog::on_list_selected, this);
-    auto* click_intercept = new wxEvtHandler();
-    click_intercept->Bind(
+    m_virtual_extruder_list->Bind(
         wxEVT_LEFT_DOWN,
-        [this](wxMouseEvent&)
+        [this](wxMouseEvent& event)
         {
             m_virtual_extruder_list->SetFocus();
-            const wxPoint client_pos =
-                m_virtual_extruder_list->ScreenToClient(wxGetMousePosition());
+            const wxPoint client_pos = event.GetPosition();
             const int item_h        = m_virtual_extruder_list->ItemHeight();
             const int first_visible = int(m_virtual_extruder_list->GetVisibleBegin());
             const int hit_raw =
@@ -332,7 +330,6 @@ void FullSpectrumDialog::build_layout()
             m_virtual_extruder_list->ProcessWindowEvent(e);
         }
     );
-    m_virtual_extruder_list->PushEventHandler(click_intercept);
     left_box_sizer->Add(m_virtual_extruder_list, 1, wxLEFT | wxRIGHT | wxEXPAND, pad);
 
     wxBoxSizer* buttons_sizer = new wxBoxSizer(wxHORIZONTAL);
