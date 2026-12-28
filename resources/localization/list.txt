@@ -116,7 +116,6 @@ src/slic3r/GUI/RammingChart.cpp
 src/slic3r/GUI/SavePresetDialog.cpp
 src/slic3r/GUI/Search.cpp
 src/slic3r/GUI/Selection.cpp
-src/slic3r/GUI/SendSystemInfoDialog.cpp
 src/slic3r/GUI/Sidebar.cpp
 src/slic3r/GUI/SurfaceDrag.cpp
 src/slic3r/GUI/SysInfoDialog.cpp

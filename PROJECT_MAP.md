@@ -62,6 +62,17 @@
   клавиш терялись до щелчка мышью. Теперь обработчик выбора раздела в `Tab::create_preset_tab`
   (`src/slic3r/GUI/Tab.cpp`) ставит фокус, только если дерево видно на экране. Настроек и
   автоматических тестов нет.
+- **28.12.2026, удалено окно "Send system info" и отправка сведений о компьютере.** Раньше при
+  первом запуске новой версии программа предлагала отправить в Prusa данные о системе, процессоре,
+  мониторах и OpenGL. Теперь удалены `src/slic3r/GUI/SendSystemInfoDialog.cpp` и
+  `src/slic3r/GUI/SendSystemInfoDialog.hpp`, их вызов в `GUI_App::post_init`
+  (`src/slic3r/GUI/GUI_App.cpp`), записи в `src/slic3r/CMakeLists.txt` и
+  `resources/localization/list.txt`, а также функция `platform_flavor_to_string`
+  (`src/libslic3r/Platform.cpp`, `src/libslic3r/Platform.hpp`), которую вызывало только это окно.
+  Ключ `version_system_info_sent` в `PrusaSlicer.ini` больше не читается и не пишется. Окно
+  "System Info" в меню Help осталось, оно ничего не отправляет. Если Prusa изменит удалённые
+  файлы, при слиянии будет конфликт, его решение - оставить их удалёнными. Автоматических тестов
+  нет.
 
 ## Важные сведения
 

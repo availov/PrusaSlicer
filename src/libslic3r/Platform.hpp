@@ -41,7 +41,6 @@ Platform 		platform();
 PlatformFlavor 	platform_flavor();
 
 std::string platform_to_string(Platform platform);
-std::string platform_flavor_to_string(PlatformFlavor pf);
 
 } // namespace Slic3r
 
