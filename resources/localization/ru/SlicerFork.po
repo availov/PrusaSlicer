@@ -1,0 +1,30 @@
+# Texts of this fork which are missing in the dictionary of Prusa.
+msgid ""
+msgstr ""
+"Project-Id-Version: SlicerFork\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/slic3r/GUI/Preferences.cpp
+msgid "Graphics card"
+msgstr "Видеокарта"
+
+#: src/slic3r/GUI/Preferences.cpp
+msgid ""
+"The card which draws the 3D scene. The NVIDIA card is faster, the integrated "
+"one uses less power. The change takes effect after a restart."
+msgstr ""
+"Видеокарта, которая рисует 3D-сцену. NVIDIA работает быстрее, встроенная "
+"потребляет меньше энергии. Изменение сработает после перезапуска."
+
+#: src/slic3r/GUI/Preferences.cpp
+msgid "Integrated"
+msgstr "Встроенная"
+
+#: src/slic3r/GUI/Preferences.cpp
+msgid ""
+"The selected graphics card will be used after PrusaSlicer is restarted."
+msgstr ""
+"Выбранная видеокарта начнёт использоваться после перезапуска PrusaSlicer."

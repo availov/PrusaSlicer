@@ -439,6 +439,8 @@ else() # Linux
             GUI/MenuTitleBarFrame.cpp
             GUI/DetachedDialogs.cpp
             GUI/DetachedDialogs.hpp
+            GUI/GraphicsCard.cpp
+            GUI/GraphicsCard.hpp
     )
 endif ()
 

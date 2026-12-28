@@ -27,11 +27,20 @@
   `DPIFrame` и `MainFrame`, поэтому в `src/slic3r/GUI/MainFrame.hpp` и
   `src/slic3r/GUI/MainFrame.cpp` изменён только базовый класс. На Windows, macOS и GTK 2 он равен
   `DPIFrame`. Файлы добавлены в `src/slic3r/CMakeLists.txt`. Настроек и автоматических тестов нет.
-- **28.12.2026, запуск на видеокарте NVIDIA (Linux).** Раньше на ноутбуке с двумя видеокартами
-  программа рисовала на встроенной Intel. Теперь `request_nvidia_card` (`src/CLI/Setup.cpp`) при
-  запуске задаёт переменные `__NV_PRIME_RENDER_OFFLOAD` и `__GLX_VENDOR_LIBRARY_NAME`, если
-  загружен драйвер NVIDIA. Уже заданные переменные не меняются, поэтому вернуть Intel можно
-  запуском с `__GLX_VENDOR_LIBRARY_NAME=mesa`. Настроек и автоматических тестов нет.
+- **28.12.2026, выбор видеокарты (Linux).** Раньше на ноутбуке с двумя видеокартами программа
+  рисовала на встроенной Intel. Теперь карту задаёт список "Видеокарта" в настройках приложения, на
+  вкладке "Общие": "NVIDIA" (по умолчанию) или "Встроенная". Ключ `graphics_card` в
+  `PrusaSlicer.ini`, значения `nvidia` и `integrated`, у просмотрщика G-code свой такой же ключ в
+  `PrusaSlicerGcodeViewer.ini`. Список виден, только если загружен драйвер NVIDIA. Выбор
+  срабатывает после перезапуска, потому что OpenGL читает его один раз.
+  - `select_graphics_card` (`src/slic3r/GUI/GraphicsCard.cpp`, `src/slic3r/GUI/GraphicsCard.hpp`)
+    задаёт или убирает переменные `__NV_PRIME_RENDER_OFFLOAD` и `__GLX_VENDOR_LIBRARY_NAME`. Её
+    вызывает `GUI_Run` (`src/slic3r/GUI/GUI_Init.cpp`) после чтения настроек и до первого окна.
+  - Если на NVIDIA программа не запускается, её можно запустить с
+    `__GLX_VENDOR_LIBRARY_NAME=mesa`.
+  - Список создаёт `PreferencesDialog::build` (`src/slic3r/GUI/Preferences.cpp`), значение по
+    умолчанию задаёт `AppConfig::set_defaults` (`src/libslic3r/AppConfig.cpp`). Автоматических
+    тестов нет.
 - **28.12.2026, диалоги не тянут за собой главное окно (Linux).** GNOME прикрепляет к главному окну
   диалоги с пометкой "модальный" (настройка `org.gnome.mutter attach-modal-dialogs`, в Ubuntu
   включена). Раньше при перетаскивании такого диалога двигалось и главное окно, а развёрнутое на
@@ -89,6 +98,9 @@
   классы используются во всех настройках. Системное поле положения цвета в
   `FullSpectrumDialog::rebuild_stop_rows` (`src/slic3r/GUI/FullSpectrumDialog.cpp`) колесо
   игнорирует. Настроек и автоматических тестов нет.
+- **28.12.2026, отдельный словарь форка.** Тексты, которых нет у Prusa, лежат в
+  `resources/localization/ru/SlicerFork.po` и `resources/localization/ru/SlicerFork.mo`. Словарь
+  подключает `GUI_App::load_language`. Файлы Prusa не меняются, поэтому при слиянии не конфликтуют.
 
 ## Важные сведения
 
@@ -233,6 +245,8 @@ git fetch upstream --tags && git merge upstream/stable
 | Главное окно | `src/slic3r/GUI/MainFrame.cpp` |
 | Строка с меню и кнопками окна в Linux | `src/slic3r/GUI/MenuTitleBarFrame.cpp` |
 | Отвязка диалогов от главного окна в Linux | `src/slic3r/GUI/DetachedDialogs.cpp` |
+| Выбор видеокарты в Linux | `src/slic3r/GUI/GraphicsCard.cpp` |
+| Настройки приложения | `src/slic3r/GUI/Preferences.cpp` |
 | Числовые поля и списки | `src/slic3r/GUI/Widgets/SpinInput.cpp`, `src/slic3r/GUI/Widgets/ComboBox.cpp` |
 | Рабочий стол: модели, загрузка, экспорт | `src/slic3r/GUI/Plater.cpp`, логика в `Plater::priv` |
 | Боковая панель | `src/slic3r/GUI/Sidebar.cpp` |
@@ -253,6 +267,13 @@ git fetch upstream --tags && git merge upstream/stable
 Тексты интерфейса оборачиваются в `_L` или `_u8L` (`src/slic3r/GUI/I18N.hpp`). Язык загружает
 `GUI_App::load_language`. Переводы лежат в
 `resources/localization/`, порядок работы с ними описан в `doc/Localization_guide.md`.
+
+Перевод новых текстов форка дописывается в `resources/localization/ru/SlicerFork.po`. После этого
+словарь собирается командой из пакета `gettext`:
+
+```
+msgfmt --check-format -o resources/localization/ru/SlicerFork.mo resources/localization/ru/SlicerFork.po
+```
 
 ### Данные на диске
 

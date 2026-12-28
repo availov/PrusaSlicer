@@ -174,6 +174,11 @@ void AppConfig::set_defaults()
         set("use_retina_opengl", "1");
 #endif // __APPLE__
 
+#ifdef __linux__
+    if (get("graphics_card").empty())
+        set("graphics_card", "nvidia"); // or "integrated"
+#endif // __linux__
+
     if (get("seq_top_layer_only").empty())
         set("seq_top_layer_only", "1");
 

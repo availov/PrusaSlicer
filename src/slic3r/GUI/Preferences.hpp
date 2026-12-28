@@ -32,6 +32,11 @@ namespace Slic3r {
 		NotifyReleaseNone
 	};
 
+	enum  GraphicsCard {
+		GraphicsCardNvidia,
+		GraphicsCardIntegrated
+	};
+
 namespace GUI {
 
 class ConfigOptionsGroup;

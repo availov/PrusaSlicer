@@ -16,6 +16,9 @@
 #include "slic3r/GUI/MainFrame.hpp"
 #include "slic3r/GUI/Plater.hpp"
 #include "slic3r/GUI/I18N.hpp"
+#ifdef __WXGTK__
+    #include "slic3r/GUI/GraphicsCard.hpp"
+#endif
 
 
 // To show a message box if GUI initialization ends up with an exception thrown.
@@ -57,6 +60,9 @@ int GUI_Run(GUI_InitParams &params)
 #endif // SLIC3R_LOG_TO_FILE
     try {
         GUI::GUI_App* gui = new GUI::GUI_App(params.start_as_gcodeviewer ? GUI::GUI_App::EAppMode::GCodeViewer : GUI::GUI_App::EAppMode::Editor);
+#ifdef __WXGTK__
+        select_graphics_card(*gui->app_config);
+#endif
         if (gui->get_app_mode() != GUI::GUI_App::EAppMode::GCodeViewer) {
             // G-code viewer is currently not performing instance check, a new G-code viewer is started every time.
             bool gui_single_instance_setting = gui->app_config->get_bool("single_instance");

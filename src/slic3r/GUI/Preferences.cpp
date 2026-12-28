@@ -24,6 +24,10 @@
 
 #include "Widgets/SpinInput.hpp"
 
+#ifdef __WXGTK__
+#include "GraphicsCard.hpp"
+#endif // __WXGTK__
+
 #include <boost/dll/runtime_symbol_info.hpp>
 
 #ifdef WIN32
@@ -62,6 +66,13 @@ namespace Slic3r {
 	};
 
 	CONFIG_OPTION_ENUM_DEFINE_STATIC_MAPS(NotifyReleaseMode)
+
+	static const t_config_enum_values s_keys_map_GraphicsCard = {
+		{"nvidia",      GraphicsCardNvidia},
+		{"integrated",  GraphicsCardIntegrated},
+	};
+
+	CONFIG_OPTION_ENUM_DEFINE_STATIC_MAPS(GraphicsCard)
 
 namespace GUI {
 
@@ -282,6 +293,10 @@ void PreferencesDialog::build()
 	// Add "General" tab
 	m_optgroup_general = create_options_tab(L("General"), tabs);
 	m_optgroup_general->on_change = [this](t_config_option_key opt_key, boost::any value) {
+		if (opt_key == "graphics_card") {
+			m_values[opt_key] = s_keys_names_GraphicsCard[boost::any_cast<int>(value)];
+			return;
+		}
 		if (auto it = m_values.find(opt_key); it != m_values.end()) {
 			m_values.erase(it); // we shouldn't change value, if some of those parameters were selected, and then deselected
 			return;
@@ -432,6 +447,18 @@ void PreferencesDialog::build()
 
 	m_optgroup_general->append_separator();
 
+#ifdef __WXGTK__
+	if (is_nvidia_card_available())
+		append_enum_option<GraphicsCard>(m_optgroup_general, "graphics_card",
+			L("Graphics card"),
+			L("The card which draws the 3D scene. The NVIDIA card is faster, the integrated one uses less power. "
+			  "The change takes effect after a restart."),
+			new ConfigOptionEnum<GraphicsCard>(static_cast<GraphicsCard>(s_keys_map_GraphicsCard.at(app_config->get("graphics_card")))),
+			{ { "nvidia", "NVIDIA" },
+			  { "integrated", L("Integrated") }
+			});
+#endif // __WXGTK__
+
     // Show/Hide splash screen
 	append_bool_option(m_optgroup_general, "show_splash_screen",
 		L("Show splash screen"),
@@ -457,6 +484,10 @@ void PreferencesDialog::build()
 #endif // _WIN32 || __APPLE__
 
 	activate_options_tab(m_optgroup_general);
+#ifdef __WXGTK__
+	// The field ignores changes made by the user until its value is set.
+	m_optgroup_general->set_value("graphics_card", s_keys_map_GraphicsCard.at(app_config->get("graphics_card")));
+#endif // __WXGTK__
 
 	// Add "Camera" tab
 	m_optgroup_camera = create_options_tab(L("Camera"), tabs);
@@ -806,6 +837,9 @@ void PreferencesDialog::accept(wxEvent&)
 		wxGetApp().force_sys_colors_update();
 #endif
 
+	if (auto it = m_values.find("graphics_card"); it != m_values.end() && app_config->get("graphics_card") != it->second)
+		InfoDialog(this, wxEmptyString, _L("The selected graphics card will be used after PrusaSlicer is restarted.")).ShowModal();
+
 	for (std::map<std::string, std::string>::iterator it = m_values.begin(); it != m_values.end(); ++it)
 		app_config->set(it->first, it->second);
 
@@ -862,6 +896,10 @@ void PreferencesDialog::revert(wxEvent&)
 		}
 		if (key == "notify_release") {
 			m_optgroup_gui->set_value(key, s_keys_map_NotifyReleaseMode.at(app_config->get(key)));
+			continue;
+		}
+		if (key == "graphics_card") {
+			m_optgroup_general->set_value(key, s_keys_map_GraphicsCard.at(app_config->get(key)));
 			continue;
 		}
 		if (key == "old_settings_layout_mode") {
